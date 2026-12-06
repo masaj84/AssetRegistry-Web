@@ -258,6 +258,11 @@ export function AssetsPage() {
                     </td>
                     <td className="p-4 text-right">
                       <div className="flex items-center justify-end gap-2">
+                        <Link to={`/app/assets/${asset.id}/view`}>
+                          <button className="h-8 px-3 border border-border dark:border-border/50 hover:border-foreground dark:hover:border-orange/60 text-sm text-muted-foreground hover:text-foreground dark:hover:text-orange transition-colors">
+                            {t('common.view')}
+                          </button>
+                        </Link>
                         <Link to={`/app/assets/${asset.id}`}>
                           <button className="h-8 px-3 border border-border dark:border-border/50 hover:border-foreground dark:hover:border-orange/60 text-sm text-muted-foreground hover:text-foreground dark:hover:text-orange transition-colors">
                             {t('common.edit')}

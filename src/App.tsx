@@ -34,6 +34,7 @@ const KomisPage = lazy(() => import('./pages/KomisPage'));
 const DashboardPage = lazy(() => import('./pages/app/DashboardPage'));
 const AssetsPage = lazy(() => import('./pages/app/AssetsPage'));
 const AssetFormPage = lazy(() => import('./pages/app/AssetFormPage'));
+const AssetDetailPage = lazy(() => import('./pages/app/AssetDetailPage'));
 const CarsPage = lazy(() => import('./pages/app/CarsPage'));
 const CarFormPage = lazy(() => import('./pages/app/CarFormPage'));
 const CarDetailPage = lazy(() => import('./pages/app/CarDetailPage'));
@@ -119,6 +120,7 @@ function App() {
             <Route path="cars/:id/edit" element={<CarFormPage />} />
             <Route path="assets" element={<AssetsPage />} />
             <Route path="assets/new" element={<AssetFormPage />} />
+            <Route path="assets/:id/view" element={<AssetDetailPage />} />
             <Route path="assets/:id" element={<AssetFormPage />} />
             <Route path="reports" element={<ReportsPage />} />
             <Route path="settings" element={<SettingsPage />} />
