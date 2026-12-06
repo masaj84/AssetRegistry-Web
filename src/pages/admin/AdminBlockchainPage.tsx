@@ -203,7 +203,13 @@ export function AdminBlockchainPage() {
       )}
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-6 gap-4">
+        <div className={`border p-6 ${(assetStates?.summary.unanchored ?? 0) > 0 ? 'border-orange/40 bg-orange/5' : 'border-border'}`}>
+          <p className="text-sm text-muted-foreground mb-1">Assets Awaiting</p>
+          <p className={`text-4xl font-light ${(assetStates?.summary.unanchored ?? 0) > 0 ? 'text-orange' : ''}`}>
+            {assetStates?.summary.unanchored ?? 0}
+          </p>
+        </div>
         <div className="border border-border p-6">
           <p className="text-sm text-muted-foreground mb-1">Total Batches</p>
           <p className="text-4xl font-light">{stats?.totalBatches || 0}</p>
