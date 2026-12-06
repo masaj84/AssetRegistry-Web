@@ -224,7 +224,14 @@ export function AssetsPage() {
                           </svg>
                         </div>
                         <div>
-                          <p className="font-medium">{asset.metadata.name || `Asset #${asset.id}`}</p>
+                          <div className="flex items-center gap-2">
+                            <p className="font-medium">{asset.metadata.name || `Asset #${asset.id}`}</p>
+                            {asset.versionNumber && asset.versionNumber > 1 && (
+                              <span className="text-xs font-mono px-1.5 py-0.5 border border-border dark:border-border/50 text-muted-foreground flex-shrink-0">
+                                v{asset.versionNumber}
+                              </span>
+                            )}
+                          </div>
                           {asset.metadata.brand && (
                             <p className="text-xs text-muted-foreground">{asset.metadata.brand} {asset.metadata.model}</p>
                           )}
