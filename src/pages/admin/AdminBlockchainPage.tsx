@@ -584,30 +584,6 @@ export function AdminBlockchainPage() {
             Asset Anchoring States
           </h3>
 
-          {/* Summary grid */}
-          <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-6">
-            <div className="border border-border/50 p-4 text-center">
-              <p className="text-2xl font-light">{assetStates.summary.unanchored}</p>
-              <p className="text-xs text-muted-foreground mt-1">Awaiting</p>
-            </div>
-            <div className="border border-emerald-500/30 bg-emerald-500/5 p-4 text-center">
-              <p className="text-2xl font-light text-emerald-500">{assetStates.summary.anchored}</p>
-              <p className="text-xs text-muted-foreground mt-1">Anchored</p>
-            </div>
-            <div className="border border-blue-500/30 bg-blue-500/5 p-4 text-center">
-              <p className="text-2xl font-light text-blue-500">{assetStates.summary.inProgress}</p>
-              <p className="text-xs text-muted-foreground mt-1">In Progress</p>
-            </div>
-            <div className="border border-red-500/30 bg-red-500/5 p-4 text-center">
-              <p className="text-2xl font-light text-red-500">{assetStates.summary.orphaned}</p>
-              <p className="text-xs text-muted-foreground mt-1">Orphaned</p>
-            </div>
-            <div className="border border-amber-500/30 bg-amber-500/5 p-4 text-center">
-              <p className="text-2xl font-light text-amber-500">{assetStates.summary.inconsistent}</p>
-              <p className="text-xs text-muted-foreground mt-1">Inconsistent</p>
-            </div>
-          </div>
-
           {/* Orphaned assets */}
             <div className="mb-4">
               <div className="flex items-center justify-between mb-2">
