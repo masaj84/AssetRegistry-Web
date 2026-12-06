@@ -48,6 +48,7 @@ export function AssetFormPage() {
   const [isAnchored, setIsAnchored] = useState(false);
   const [anchoredAt, setAnchoredAt] = useState<string | null>(null);
   const [versionNumber, setVersionNumber] = useState<number>(1);
+  const [isUnlocked, setIsUnlocked] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -190,6 +191,8 @@ export function AssetFormPage() {
     );
   }
 
+  const isLocked = isEditing && isAnchored && !isUnlocked;
+
   return (
     <div className="max-w-2xl mx-auto space-y-8">
       {/* Header */}
@@ -221,14 +224,14 @@ export function AssetFormPage() {
         </div>
       )}
 
-      {isEditing && isAnchored && (
-        <div className="p-4 border border-amber-500/40 bg-amber-500/5">
+      {isEditing && isAnchored && !isUnlocked && (
+        <div className="p-4 border border-emerald-500/40 bg-emerald-500/5">
           <div className="flex items-start gap-3">
-            <svg className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-              <path d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" />
+            <svg className="w-5 h-5 text-emerald-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+              <path d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
             </svg>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-amber-600 dark:text-amber-400">{t('asset.anchoredBanner')}</p>
+              <p className="text-sm font-medium text-emerald-600 dark:text-emerald-400">{t('asset.anchoredBanner')}</p>
               <p className="text-xs text-muted-foreground mt-1">{t('asset.anchoredBannerDesc')}</p>
               <div className="mt-2 space-y-1">
                 {anchoredAt && (
@@ -237,14 +240,27 @@ export function AssetFormPage() {
                   </p>
                 )}
                 {recordHash && (
-                  <p className="text-xs text-muted-foreground font-mono truncate">
+                  <p className="text-xs text-muted-foreground font-mono truncate" title={recordHash}>
                     {t('asset.recordHashLabel')}: {recordHash.slice(0, 18)}…{recordHash.slice(-8)}
                   </p>
                 )}
-                <p className="text-xs text-amber-600/80 dark:text-amber-400/80">
-                  {t('asset.versionWillBe')} <span className="font-bold">v{versionNumber + 1}</span>
-                </p>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {isEditing && isAnchored && isUnlocked && (
+        <div className="p-4 border border-amber-500/40 bg-amber-500/5">
+          <div className="flex items-start gap-3">
+            <svg className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+              <path d="M13.5 10.5V6.75a4.5 4.5 0 119 0v3.75M3.75 21.75h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H3.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+            </svg>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium text-amber-600 dark:text-amber-400">{t('asset.anchoredBannerUnlocked')} — v{versionNumber + 1}</p>
+              <p className="text-xs text-muted-foreground mt-1">
+                {t('asset.anchoredBannerUnlockedDesc').replace('{v}', String(versionNumber))}
+              </p>
             </div>
           </div>
         </div>
@@ -260,6 +276,7 @@ export function AssetFormPage() {
 
       {/* Form */}
       <form onSubmit={handleSubmit} className="space-y-8">
+      <fieldset disabled={isLocked} className={isLocked ? 'opacity-60 pointer-events-none' : ''}>
         {/* Asset Type */}
         <div className="border border-border dark:border-border/50 card-hover-glow">
           <div className="px-6 py-4 border-b border-border dark:border-border/50">
@@ -659,6 +676,8 @@ export function AssetFormPage() {
           </div>
         </div>
 
+        </fieldset>
+
         {/* Actions */}
         <div className="flex items-center justify-between pt-4 border-t border-border dark:border-border/50">
           <button
@@ -668,17 +687,31 @@ export function AssetFormPage() {
           >
             {t('common.cancel')}
           </button>
-          <Button type="submit" className="h-12 px-8 bg-emerald-600 hover:bg-emerald-700 text-white" disabled={isLoading}>
-            {isLoading ? (
-              <span className="flex items-center gap-2">
-                <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                </svg>
-                {t('common.saving')}
-              </span>
-            ) : isEditing ? t('asset.saveChanges') : t('asset.createAsset')}
-          </Button>
+
+          {isLocked ? (
+            <Button
+              type="button"
+              onClick={() => setIsUnlocked(true)}
+              className="h-12 px-8 bg-amber-600 hover:bg-amber-700 text-white flex items-center gap-2"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                <path d="M13.5 10.5V6.75a4.5 4.5 0 119 0v3.75M3.75 21.75h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H3.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+              </svg>
+              {t('asset.createNewVersion')}
+            </Button>
+          ) : (
+            <Button type="submit" className="h-12 px-8 bg-emerald-600 hover:bg-emerald-700 text-white" disabled={isLoading}>
+              {isLoading ? (
+                <span className="flex items-center gap-2">
+                  <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                  </svg>
+                  {t('common.saving')}
+                </span>
+              ) : isEditing ? t('asset.saveChanges') : t('asset.createAsset')}
+            </Button>
+          )}
         </div>
       </form>
     </div>
