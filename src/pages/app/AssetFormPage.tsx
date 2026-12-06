@@ -45,6 +45,9 @@ export function AssetFormPage() {
   const [error, setError] = useState('');
   const [documents, setDocuments] = useState<AssetDocument[]>([]);
   const [recordHash, setRecordHash] = useState<string | null>(null);
+  const [isAnchored, setIsAnchored] = useState(false);
+  const [anchoredAt, setAnchoredAt] = useState<string | null>(null);
+  const [versionNumber, setVersionNumber] = useState<number>(1);
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -59,6 +62,9 @@ export function AssetFormPage() {
       setIsFetching(true);
       const asset = await assetsService.getById(assetId);
       setRecordHash(asset.recordHash || null);
+      setIsAnchored(asset.isAnchored ?? false);
+      setAnchoredAt(asset.anchoredAt || null);
+      setVersionNumber(asset.versionNumber ?? 1);
       setFormData({
         type: asset.type,
         name: asset.metadata.name || '',
@@ -212,6 +218,35 @@ export function AssetFormPage() {
             <path d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
           </svg>
           {error}
+        </div>
+      )}
+
+      {isEditing && isAnchored && (
+        <div className="p-4 border border-amber-500/40 bg-amber-500/5">
+          <div className="flex items-start gap-3">
+            <svg className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+              <path d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" />
+            </svg>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium text-amber-600 dark:text-amber-400">{t('asset.anchoredBanner')}</p>
+              <p className="text-xs text-muted-foreground mt-1">{t('asset.anchoredBannerDesc')}</p>
+              <div className="mt-2 space-y-1">
+                {anchoredAt && (
+                  <p className="text-xs text-muted-foreground">
+                    {t('asset.anchoredOn')}: <span className="font-medium">{new Date(anchoredAt).toLocaleDateString()}</span>
+                  </p>
+                )}
+                {recordHash && (
+                  <p className="text-xs text-muted-foreground font-mono truncate">
+                    {t('asset.recordHashLabel')}: {recordHash.slice(0, 18)}…{recordHash.slice(-8)}
+                  </p>
+                )}
+                <p className="text-xs text-amber-600/80 dark:text-amber-400/80">
+                  {t('asset.versionWillBe')} <span className="font-bold">v{versionNumber + 1}</span>
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
       )}
 
@@ -595,18 +630,31 @@ export function AssetFormPage() {
         </div>
 
         {/* Blockchain Notice */}
-        <div className="border border-border dark:border-purple/30 bg-foreground/[0.02] dark:bg-purple/5 p-6">
+        <div className={`border p-6 ${isAnchored ? 'border-emerald-500/30 bg-emerald-500/5' : 'border-border dark:border-purple/30 bg-foreground/[0.02] dark:bg-purple/5'}`}>
           <div className="flex items-start gap-4">
-            <div className="w-10 h-10 border border-border dark:border-purple/40 flex items-center justify-center flex-shrink-0">
-              <svg className="w-5 h-5 text-muted-foreground dark:text-purple-light" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
+            <div className={`w-10 h-10 border flex items-center justify-center flex-shrink-0 ${isAnchored ? 'border-emerald-500/40' : 'border-border dark:border-purple/40'}`}>
+              <svg className={`w-5 h-5 ${isAnchored ? 'text-emerald-500' : 'text-muted-foreground dark:text-purple-light'}`} fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
                 <path d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
               </svg>
             </div>
-            <div>
-              <p className="font-medium dark:text-purple-light">{t('asset.blockchainRecord')}</p>
-              <p className="text-sm text-muted-foreground mt-1">
-                {t('asset.blockchainRecordDesc')}
-              </p>
+            <div className="flex-1 min-w-0">
+              <p className={`font-medium ${isAnchored ? 'text-emerald-600 dark:text-emerald-400' : 'dark:text-purple-light'}`}>{t('asset.blockchainRecord')}</p>
+              {isAnchored && recordHash ? (
+                <div className="mt-2 space-y-1">
+                  {anchoredAt && (
+                    <p className="text-xs text-muted-foreground">
+                      {t('asset.anchoredOn')}: <span className="font-medium">{new Date(anchoredAt).toLocaleString()}</span>
+                    </p>
+                  )}
+                  <p className="text-xs text-muted-foreground font-mono truncate" title={recordHash}>
+                    {t('asset.recordHashLabel')}: {recordHash}
+                  </p>
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground mt-1">
+                  {t('asset.blockchainRecordDesc')}
+                </p>
+              )}
             </div>
           </div>
         </div>

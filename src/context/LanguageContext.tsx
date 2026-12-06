@@ -786,6 +786,11 @@ const translations: Record<Language, Record<string, string>> = {
     'asset.descriptionHint': 'Include condition, provenance, or any relevant details',
     'asset.blockchainRecord': 'Blockchain Record',
     'asset.blockchainRecordDesc': 'Once saved, this information will be prepared for blockchain verification. The record becomes immutable after minting.',
+    'asset.anchoredBanner': 'This asset is anchored on blockchain',
+    'asset.anchoredBannerDesc': 'Editing will create a new version. The current record (with its hash) will remain permanently on the blockchain and cannot be altered.',
+    'asset.anchoredOn': 'Anchored on',
+    'asset.recordHashLabel': 'Record hash',
+    'asset.versionWillBe': 'After saving, this asset will become version',
     'asset.saveChanges': 'Save Changes',
     'asset.createAsset': 'Create Asset',
 
@@ -1800,6 +1805,11 @@ const translations: Record<Language, Record<string, string>> = {
     'asset.descriptionHint': 'Uwzględnij stan, pochodzenie lub inne istotne szczegóły',
     'asset.blockchainRecord': 'Zapis w blockchain',
     'asset.blockchainRecordDesc': 'Po zapisaniu te informacje zostaną przygotowane do weryfikacji blockchain. Zapis staje się niezmienny po zakotwiczeniu.',
+    'asset.anchoredBanner': 'Ten asset jest zakotwiczony na blockchain',
+    'asset.anchoredBannerDesc': 'Edycja spowoduje utworzenie nowej wersji. Obecny rekord (wraz z hashem) pozostanie na blockchain na zawsze i nie może zostać zmieniony.',
+    'asset.anchoredOn': 'Zakotwiczony',
+    'asset.recordHashLabel': 'Hash rekordu',
+    'asset.versionWillBe': 'Po zapisaniu asset otrzyma wersję',
     'asset.saveChanges': 'Zapisz zmiany',
     'asset.createAsset': 'Utwórz przedmiot',
 
