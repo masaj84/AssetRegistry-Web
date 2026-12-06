@@ -75,6 +75,7 @@ export interface Asset {
   documents?: AssetDocument[];
   recordHash?: string;
   isAnchored?: boolean;
+  versionNumber?: number;
   merkleBatchId?: number;
   anchoredAt?: string;
 }
