@@ -105,6 +105,21 @@ export interface AssetDocument {
   createdAt: string;
 }
 
+export interface AssetVersionResponse {
+  id: number;
+  assetId: number;
+  versionNumber: number;
+  type: string;
+  status: AssetStatus;
+  metadata: AssetMetadata;
+  recordHash?: string;
+  merkleBatchId?: number;
+  anchoredAt?: string;
+  isAnchored: boolean;
+  createdAt: string;
+  changedByUserId: string;
+}
+
 export type AssetStatus = 'DRAFT' | 'VERIFIED' | 'MINTED';
 
 export interface CreateAssetRequest {

@@ -5,7 +5,7 @@ import { AssetQrCard } from '../../components/AssetQrCard';
 import { assetsService } from '../../services/assetsService';
 import { getErrorMessage } from '../../services/authService';
 import { useLanguage } from '../../context/LanguageContext';
-import type { Asset } from '../../types';
+import type { Asset, AssetVersionResponse } from '../../types';
 
 const statusVariants: Record<string, 'default' | 'success' | 'warning'> = {
   DRAFT: 'default',
@@ -27,13 +27,19 @@ export function AssetDetailPage() {
   const { t } = useLanguage();
   const { id } = useParams<{ id: string }>();
   const [asset, setAsset] = useState<Asset | null>(null);
+  const [versions, setVersions] = useState<AssetVersionResponse[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
 
   useEffect(() => {
     if (!id) return;
-    assetsService.getById(parseInt(id))
-      .then(setAsset)
+    const assetId = parseInt(id);
+    assetsService.getById(assetId)
+      .then((a) => {
+        setAsset(a);
+        return assetsService.getVersions(assetId);
+      })
+      .then(setVersions)
       .catch((err) => setError(getErrorMessage(err)))
       .finally(() => setIsLoading(false));
   }, [id]);
@@ -78,6 +84,11 @@ export function AssetDetailPage() {
           <div className="flex items-center gap-3">
             <h1 className="text-3xl font-light">{meta.name || `Asset #${asset.id}`}</h1>
             <Badge variant={statusVariants[asset.status] ?? 'default'}>{asset.status}</Badge>
+            {asset.versionNumber && asset.versionNumber > 0 && (
+              <span className="text-xs font-mono px-2 py-0.5 border border-border dark:border-border/50 text-muted-foreground">
+                v{asset.versionNumber}
+              </span>
+            )}
             {asset.isAnchored && (
               <span className="flex items-center gap-1 text-xs text-emerald-500 font-medium">
                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
@@ -161,6 +172,37 @@ export function AssetDetailPage() {
                     {t('documents.download')}
                   </button>
                 </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Version History */}
+      {versions.length > 0 && (
+        <div className="border border-border dark:border-border/50">
+          <div className="px-6 py-4 border-b border-border dark:border-border/50">
+            <h2 className="font-medium">{t('asset.versionHistory')}</h2>
+          </div>
+          <div className="divide-y divide-border">
+            {versions.map((v) => (
+              <div key={v.id} className="px-6 py-4 flex items-start gap-4">
+                <span className="text-xs font-mono px-2 py-0.5 border border-border dark:border-border/50 text-muted-foreground flex-shrink-0 mt-0.5">
+                  v{v.versionNumber}
+                </span>
+                <div className="flex-1 min-w-0 space-y-1">
+                  <p className="text-sm text-muted-foreground">
+                    {new Date(v.createdAt).toLocaleString()}
+                  </p>
+                  {v.recordHash && (
+                    <p className="text-xs font-mono text-muted-foreground break-all">
+                      {v.recordHash}
+                    </p>
+                  )}
+                </div>
+                <span className={`text-xs flex-shrink-0 ${v.isAnchored ? 'text-emerald-500' : 'text-muted-foreground'}`}>
+                  {v.isAnchored ? t('assets.anchored') : '—'}
+                </span>
               </div>
             ))}
           </div>

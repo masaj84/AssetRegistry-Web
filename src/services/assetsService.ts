@@ -1,5 +1,5 @@
 import { api } from '../lib/api';
-import type { Asset, AssetDocument, CreateAssetRequest, UpdateAssetRequest } from '../types';
+import type { Asset, AssetDocument, AssetVersionResponse, CreateAssetRequest, UpdateAssetRequest } from '../types';
 
 export interface GetAssetsParams {
   ownerAddress?: string;
@@ -87,5 +87,10 @@ export const assetsService = {
 
   async deleteDocument(docId: number): Promise<void> {
     await api.delete(`/documents/${docId}`);
+  },
+
+  async getVersions(assetId: number): Promise<AssetVersionResponse[]> {
+    const response = await api.get<AssetVersionResponse[]>(`/assets/${assetId}/versions`);
+    return response.data;
   },
 };
