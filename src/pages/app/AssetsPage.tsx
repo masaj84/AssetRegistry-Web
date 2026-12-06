@@ -5,7 +5,7 @@ import { Badge } from '../../components/ui/Badge';
 import { assetsService } from '../../services/assetsService';
 import { getErrorMessage } from '../../services/authService';
 import { useLanguage } from '../../context/LanguageContext';
-import type { Asset, AssetStatus } from '../../types';
+import type { Asset, AssetStatus, AssetVersionResponse } from '../../types';
 
 const statusLabelKeys: Record<AssetStatus, string> = {
   DRAFT: 'status.draft',
@@ -43,6 +43,9 @@ export function AssetsPage() {
   const [assets, setAssets] = useState<Asset[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
+  const [expandedAssets, setExpandedAssets] = useState<Set<number>>(new Set());
+  const [versionsCache, setVersionsCache] = useState<Record<number, AssetVersionResponse[]>>({});
+  const [loadingVersions, setLoadingVersions] = useState<Set<number>>(new Set());
 
   useEffect(() => {
     fetchAssets();
@@ -83,6 +86,27 @@ export function AssetsPage() {
       setAssets(assets.filter((a) => a.id !== id));
     } catch (err) {
       setError(getErrorMessage(err));
+    }
+  };
+
+  const toggleVersions = async (id: number) => {
+    const next = new Set(expandedAssets);
+    if (next.has(id)) {
+      next.delete(id);
+      setExpandedAssets(next);
+      return;
+    }
+    next.add(id);
+    setExpandedAssets(next);
+    if (versionsCache[id]) return;
+    setLoadingVersions((s) => new Set(s).add(id));
+    try {
+      const versions = await assetsService.getVersions(id);
+      setVersionsCache((c) => ({ ...c, [id]: versions.filter((v) => v.recordHash) }));
+    } catch {
+      // silently ignore
+    } finally {
+      setLoadingVersions((s) => { const n = new Set(s); n.delete(id); return n; });
     }
   };
 
@@ -214,7 +238,13 @@ export function AssetsPage() {
                   </td>
                 </tr>
               ) : (
-                filteredAssets.map((asset) => (
+                filteredAssets.flatMap((asset) => {
+                  const isExpanded = expandedAssets.has(asset.id);
+                  const hasHistory = (asset.versionNumber ?? 1) > 1;
+                  const versions = versionsCache[asset.id] ?? [];
+                  const isLoadingV = loadingVersions.has(asset.id);
+
+                  return [
                   <tr key={asset.id} className="group hover:bg-foreground/[0.02] dark:hover:bg-orange/5 transition-colors">
                     <td className="p-4">
                       <div className="flex items-center gap-4">
@@ -230,6 +260,16 @@ export function AssetsPage() {
                               <span className="text-xs font-mono px-1.5 py-0.5 border border-border dark:border-border/50 text-muted-foreground flex-shrink-0">
                                 v{asset.versionNumber}
                               </span>
+                            )}
+                            {hasHistory && (
+                              <button
+                                onClick={() => toggleVersions(asset.id)}
+                                className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
+                              >
+                                <svg className={`w-3.5 h-3.5 transition-transform ${isExpanded ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                                  <path d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                                </svg>
+                              </button>
                             )}
                           </div>
                           {asset.metadata.brand && (
@@ -283,8 +323,46 @@ export function AssetsPage() {
                         </button>
                       </div>
                     </td>
-                  </tr>
-                ))
+                  </tr>,
+                  ...(isExpanded ? [
+                    isLoadingV ? (
+                      <tr key={`${asset.id}-loading`}>
+                        <td colSpan={6} className="px-6 py-2 bg-foreground/[0.01] dark:bg-purple/[0.03]">
+                          <span className="text-xs text-muted-foreground">{t('common.loading')}</span>
+                        </td>
+                      </tr>
+                    ) : versions.length === 0 ? null : (
+                      <tr key={`${asset.id}-versions`}>
+                        <td colSpan={6} className="px-0 py-0">
+                          <div className="border-t border-border/30 dark:border-border/20">
+                            {versions.map((v) => (
+                              <div key={v.id} className="flex items-center justify-between px-6 py-2 bg-foreground/[0.01] dark:bg-purple/[0.03] border-b border-border/20 last:border-0">
+                                <div className="flex items-center gap-3">
+                                  <span className="w-10 h-10 flex-shrink-0" />
+                                  <div>
+                                    <div className="flex items-center gap-2">
+                                      <span className="text-xs text-muted-foreground">{asset.metadata.name || `Asset #${asset.id}`}</span>
+                                      <span className="text-xs font-mono px-1.5 py-0.5 border border-border/50 text-muted-foreground">v{v.versionNumber}</span>
+                                    </div>
+                                    <span className="text-xs text-muted-foreground/60">
+                                      {v.anchoredAt ? new Date(v.anchoredAt).toLocaleDateString() : new Date(v.createdAt).toLocaleDateString()}
+                                    </span>
+                                  </div>
+                                </div>
+                                <Link to={`/verify/${v.recordHash}`}>
+                                  <button className="h-7 px-3 border border-border/50 dark:border-border/30 hover:border-foreground dark:hover:border-orange/60 text-xs text-muted-foreground hover:text-foreground dark:hover:text-orange transition-colors">
+                                    {t('common.view')}
+                                  </button>
+                                </Link>
+                              </div>
+                            ))}
+                          </div>
+                        </td>
+                      </tr>
+                    )
+                  ] : [])
+                  ];
+                })
               )}
             </tbody>
           </table>
