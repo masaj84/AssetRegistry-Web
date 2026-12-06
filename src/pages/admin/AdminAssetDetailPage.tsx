@@ -141,6 +141,12 @@ export function AdminAssetDetailPage() {
               <dt className="text-muted-foreground">Status</dt>
               <dd>{asset?.status}</dd>
             </div>
+            {asset?.versionNumber && asset.versionNumber > 0 && (
+              <div className="flex justify-between">
+                <dt className="text-muted-foreground">Version</dt>
+                <dd className="font-mono">v{asset.versionNumber}</dd>
+              </div>
+            )}
             <div className="flex justify-between">
               <dt className="text-muted-foreground">Favorite</dt>
               <dd>{asset?.isFavorite ? 'Yes' : 'No'}</dd>

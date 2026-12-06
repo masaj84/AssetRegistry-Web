@@ -95,6 +95,7 @@ export interface AdminAsset {
   ownerEmail?: string;
   organizationId?: number;
   organizationName?: string;
+  versionNumber?: number;
 }
 
 export interface AdminAssetListRequest {
@@ -314,5 +315,7 @@ export interface AdminAssetDetail extends AdminAsset {
   merkleBatchId?: number;
   merkleProof?: string;
   anchoredAt?: string;
+  ownerId?: string;
+  ownerEmail?: string;
   documents?: AdminAssetDocument[];
 }

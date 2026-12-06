@@ -18,6 +18,7 @@ interface VerificationEvent {
   source?: string | null;
   mileage?: number | null;
   transactionHash?: string | null;
+  versionNumber?: number | null;
 }
 
 interface VerificationPayload {
@@ -72,6 +73,8 @@ const COPY = {
     eventGenesisBody: 'Pierwszy dokument zakotwiczony w rejestrze TRVE_. Od tej chwili każdy inny asset dziedziczy ten sam, niepodrabialny mechanizm.',
     eventRegistrationTitle: 'Rejestracja w TRVE_',
     eventRegistrationBody: 'Asset został założony i jego snapshot trafił do blockchaina.',
+    eventUpdateTitle: 'Aktualizacja wpisu',
+    eventUpdateBody: 'Dane assetu zostały zaktualizowane. Nowy snapshot trafił do blockchaina.',
     recordHash: 'Hash rekordu',
     merkleRoot: 'Merkle root',
     txHash: 'Transakcja',
@@ -112,6 +115,8 @@ const COPY = {
     eventGenesisBody: 'The first document anchored in the TRVE_ registry. From this moment, every other asset inherits the same unforgeable mechanism.',
     eventRegistrationTitle: 'Registration in TRVE_',
     eventRegistrationBody: 'The asset was created and its snapshot was anchored on the blockchain.',
+    eventUpdateTitle: 'Record updated',
+    eventUpdateBody: 'The asset data was updated. A new snapshot was anchored on the blockchain.',
     recordHash: 'Record hash',
     merkleRoot: 'Merkle root',
     txHash: 'Transaction',
@@ -152,6 +157,8 @@ const EVENT_TITLES: Record<string, keyof (typeof COPY)['pl']> = {
   'verify.event.genesis.body': 'eventGenesisBody',
   'verify.event.registration.title': 'eventRegistrationTitle',
   'verify.event.registration.body': 'eventRegistrationBody',
+  'verify.event.update.title': 'eventUpdateTitle',
+  'verify.event.update.body': 'eventUpdateBody',
 };
 
 export default function VerifyPage() {
@@ -425,7 +432,14 @@ export default function VerifyPage() {
                             {formatDateShort(ev.date)}
                             {ev.source && <span className="ml-2">· {ev.source}</span>}
                           </div>
-                          <div className="text-foreground font-medium mt-0.5">{eventTitle(ev.title)}</div>
+                          <div className="flex items-center gap-2 mt-0.5">
+                            <span className="text-foreground font-medium">{eventTitle(ev.title)}</span>
+                            {ev.versionNumber && (
+                              <span className="text-xs font-mono px-1.5 py-0.5 border border-border text-muted-foreground">
+                                v{ev.versionNumber}
+                              </span>
+                            )}
+                          </div>
                           {ev.description && (
                             <p className="text-sm text-muted-foreground mt-1">{eventTitle(ev.description)}</p>
                           )}

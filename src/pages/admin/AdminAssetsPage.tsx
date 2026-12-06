@@ -172,7 +172,14 @@ export function AdminAssetsPage() {
                         </svg>
                       </div>
                       <div>
-                        <p className="font-medium text-sm">{asset.name || `Asset #${asset.id}`}</p>
+                        <div className="flex items-center gap-2">
+                          <p className="font-medium text-sm">{asset.name || `Asset #${asset.id}`}</p>
+                          {asset.versionNumber && asset.versionNumber > 1 && (
+                            <span className="text-xs font-mono px-1.5 py-0.5 border border-border text-muted-foreground flex-shrink-0">
+                              v{asset.versionNumber}
+                            </span>
+                          )}
+                        </div>
                         {asset.description && (
                           <p className="text-xs text-muted-foreground truncate max-w-[200px]">
                             {asset.description}
