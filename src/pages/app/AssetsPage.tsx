@@ -190,13 +190,14 @@ export function AssetsPage() {
                 <th className="text-left text-xs font-medium text-muted-foreground uppercase tracking-wider p-4">{t('assets.tableType')}</th>
                 <th className="text-left text-xs font-medium text-muted-foreground uppercase tracking-wider p-4">{t('assets.tableStatus')}</th>
                 <th className="text-left text-xs font-medium text-muted-foreground uppercase tracking-wider p-4">{t('assets.tableSerial')}</th>
+                <th className="text-left text-xs font-medium text-muted-foreground uppercase tracking-wider p-4">{t('assets.tableBlockchain')}</th>
                 <th className="text-right text-xs font-medium text-muted-foreground uppercase tracking-wider p-4">{t('assets.tableActions')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
               {filteredAssets.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="text-center py-16">
+                  <td colSpan={6} className="text-center py-16">
                     <div className="w-16 h-16 border border-border flex items-center justify-center mx-auto mb-4">
                       <svg className="w-8 h-8 text-muted-foreground" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
                         <path d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
@@ -242,6 +243,18 @@ export function AssetsPage() {
                       <span className="text-sm text-muted-foreground font-mono">
                         {asset.metadata.serialNumber || '—'}
                       </span>
+                    </td>
+                    <td className="p-4">
+                      {asset.isAnchored ? (
+                        <div className="flex items-center gap-1.5">
+                          <svg className="w-3.5 h-3.5 text-emerald-500 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                            <path d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" />
+                          </svg>
+                          <span className="text-xs text-emerald-500 font-medium">{t('assets.anchored')}</span>
+                        </div>
+                      ) : (
+                        <span className="text-xs text-muted-foreground">—</span>
+                      )}
                     </td>
                     <td className="p-4 text-right">
                       <div className="flex items-center justify-end gap-2">
