@@ -19,6 +19,7 @@ interface VerificationEvent {
   mileage?: number | null;
   transactionHash?: string | null;
   versionNumber?: number | null;
+  recordHash?: string | null;
 }
 
 interface VerificationPayload {
@@ -456,6 +457,14 @@ export default function VerifyPage() {
                               className="inline-block mt-1 text-xs text-primary hover:underline font-mono"
                             >
                               {t.eventTx}: {truncateHash(ev.transactionHash, 8)} ↗
+                            </a>
+                          )}
+                          {ev.recordHash && (
+                            <a
+                              href={`/verify/${encodeURIComponent(ev.recordHash)}`}
+                              className="inline-block mt-1 text-xs text-muted-foreground hover:text-foreground font-mono"
+                            >
+                              {lang === 'pl' ? 'Hash poprzedniej wersji' : 'Previous version hash'}: {truncateHash(ev.recordHash, 8)} →
                             </a>
                           )}
                         </li>
