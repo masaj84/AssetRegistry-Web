@@ -70,7 +70,7 @@ export function AssetVersionDetailPage() {
       {/* Header */}
       <div className="flex items-center gap-4">
         <Link
-          to={`/app/assets/${id}/view`}
+          to="/app/assets"
           className="w-10 h-10 border border-border dark:border-border/50 hover:border-foreground dark:hover:border-orange/60 flex items-center justify-center text-muted-foreground hover:text-foreground dark:hover:text-orange transition-colors"
         >
           <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24">
