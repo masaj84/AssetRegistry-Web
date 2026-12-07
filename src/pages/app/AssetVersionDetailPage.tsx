@@ -4,7 +4,7 @@ import { Badge } from '../../components/ui/Badge';
 import { assetsService } from '../../services/assetsService';
 import { getErrorMessage } from '../../services/authService';
 import { useLanguage } from '../../context/LanguageContext';
-import type { AssetVersionResponse, AssetStatus } from '../../types';
+import type { AssetVersionResponse } from '../../types';
 
 const statusVariants: Record<string, 'default' | 'success' | 'warning'> = {
   DRAFT: 'default',
