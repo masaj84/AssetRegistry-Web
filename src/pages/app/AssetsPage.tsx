@@ -349,7 +349,7 @@ export function AssetsPage() {
                                     </span>
                                   </div>
                                 </div>
-                                <Link to={`/verify/${v.recordHash}`}>
+                                <Link to={`/app/assets/${asset.id}/view`}>
                                   <button className="h-7 px-3 border border-border/50 dark:border-border/30 hover:border-foreground dark:hover:border-orange/60 text-xs text-muted-foreground hover:text-foreground dark:hover:text-orange transition-colors">
                                     {t('common.view')}
                                   </button>
