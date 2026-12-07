@@ -192,7 +192,9 @@ export function AssetDetailPage() {
                 </span>
                 <div className="flex-1 min-w-0 space-y-1">
                   <p className="text-sm text-muted-foreground">
-                    {new Date(v.createdAt).toLocaleString()}
+                    {v.anchoredAt
+                      ? `${t('asset.anchoredOn')}: ${new Date(v.anchoredAt).toLocaleString()}`
+                      : `${t('asset.createdAt') || 'Utworzono'}: ${new Date(v.createdAt).toLocaleString()}`}
                   </p>
                   {v.recordHash && (
                     <p className="text-xs font-mono text-muted-foreground break-all">
